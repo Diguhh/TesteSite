@@ -1,0 +1,28 @@
+@model IEnumerable<TesteSite.Models.Equipamento>
+ 
+@{
+    ViewData["Title"] = "Lista de Equipamentos";
+}
+ 
+<h2>Lista de Equipamentos</h2>
+ 
+<p>
+<a asp-action="Create" class="btn btn-primary">Adicionar Novo Equipamento</a>
+</p>
+ 
+<table class="table table-striped">
+<thead>
+<tr>
+<th>Nome</th>
+<th>Número de Série</th>
+</tr>
+</thead>
+<tbody>
+        @foreach (var item in Model) {
+<tr>
+<td>@item.Nome</td>
+<td>@item.NumeroSerie</td>
+</tr>
+        }
+</tbody>
+</table>
