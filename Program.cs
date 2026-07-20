@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TesteSite.Models;
 
 var builder = WebApplication.CreateBuilder(args);
-// Configurar o DbContext para ler a Connection String do appsettings e usar o SQLite
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -10,6 +10,23 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// ---- CÓDIGO PARA CRIAR A BASE DE DADOS AUTOMATICAMENTE NA NUVEM ----
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<ApplicationDbContext>();
+        context.Database.Migrate(); // Isto cria o Equipamentos.db e as tabelas na nuvem!
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Ocorreu um erro a criar a base de dados.");
+    }
+}
+// ---------------------------------------------------------------------
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
